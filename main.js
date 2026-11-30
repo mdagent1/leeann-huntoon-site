@@ -65,6 +65,28 @@
     });
   }
 
+  /* ---------- Case study videos: the YouTube player loads only when someone presses play.
+     Without JS (or with a modified click) the link opens the video on YouTube. ---------- */
+  document.querySelectorAll('a[data-yt]').forEach((link) => {
+    link.addEventListener('click', (ev) => {
+      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      ev.preventDefault();
+      const frame = document.createElement('iframe');
+      frame.className = 'vid-frame';
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.yt + '?autoplay=1&rel=0&playsinline=1';
+      frame.title = link.dataset.title;
+      frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.tabIndex = 0;
+      const cap = document.createElement('figcaption');
+      const label = link.querySelector('.vid-cap');
+      cap.textContent = label ? label.textContent.replace(/^Play video: /, '') : '';
+      link.replaceWith(frame, cap);
+      frame.focus();
+    });
+  });
+
   /* ---------- Contact form (Web3Forms) ----------
      Review state: the HTML ships data-state="review" with a disabled fieldset, so nothing can be sent.
      Live state (at launch): data-state="live", fieldset enabled, LeeAnn's access key filled in.
